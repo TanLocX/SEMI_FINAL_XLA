@@ -1116,3 +1116,49 @@ body {
 .hidden {
   display: none !important;
 }
+
+.sample-section {
+  margin-top: 14px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.sample-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-sample-chip {
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.btn-sample-chip:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.btn-sample-chip strong {
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.btn-sample-chip small {
+  font-size: 0.74rem;
+  color: var(--muted);
+}

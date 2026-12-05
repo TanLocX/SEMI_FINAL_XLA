@@ -53,6 +53,28 @@
               <strong id="imgDimensions">-</strong>
             </div>
           </div>
+
+          <div class="sample-section">
+            <div class="field-label">Hoặc chọn ảnh minh họa theo thuật toán:</div>
+            <div class="sample-grid">
+              <button type="button" class="btn-sample-chip" data-sample="samples/van_ban_qr.png" data-algo="otsu" data-thresh="127">
+                <strong>Văn bản &amp; QR</strong>
+                <small>Hợp Binary / Otsu</small>
+              </button>
+              <button type="button" class="btn-sample-chip" data-sample="samples/bau_troi_choi_sang.png" data-algo="trunc" data-thresh="160">
+                <strong>Trời chói sáng</strong>
+                <small>Hợp Truncate</small>
+              </button>
+              <button type="button" class="btn-sample-chip" data-sample="samples/dom_sang_nen_toi.png" data-algo="tozero" data-thresh="80">
+                <strong>Đốm sáng nền tối</strong>
+                <small>Hợp To Zero</small>
+              </button>
+              <button type="button" class="btn-sample-chip" data-sample="samples/gradient_da_muc_xam.png" data-algo="all" data-thresh="127">
+                <strong>Dải Gradient</strong>
+                <small>So sánh tất cả</small>
+              </button>
+            </div>
+          </div>
         </section>
 
         <section class="control-group">

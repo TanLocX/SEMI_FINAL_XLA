@@ -1460,6 +1460,32 @@ tabButtons.forEach((btn) => {
   });
 });
 
+document.querySelectorAll(".btn-sample-chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const sampleUrl = btn.getAttribute("data-sample");
+    const suggestedThresh = btn.getAttribute("data-thresh");
+    const suggestedAlgo = btn.getAttribute("data-algo");
+    if (suggestedThresh) {
+      threshRange.value = suggestedThresh;
+      threshVal.textContent = suggestedThresh;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const name = sampleUrl.split("/").pop();
+      if (suggestedAlgo && ALGO_CONFIG[suggestedAlgo]) {
+        state.algo = suggestedAlgo;
+        tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.algo === suggestedAlgo));
+        updateControlStates();
+      }
+      loadImageFromSource(img, name);
+    };
+    img.onerror = () => {
+      alert("Không tải được ảnh mẫu. Nếu đang mở trực tiếp file://, hãy chạy qua máy chủ web hoặc GitHub Pages.");
+    };
+    img.src = sampleUrl;
+  });
+});
+
 threshRange.addEventListener("input", () => {
   threshVal.textContent = threshRange.value;
   processAndRender();
