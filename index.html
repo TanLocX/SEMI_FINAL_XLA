@@ -3,20 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xử Lý Ảnh - Phân Ngưỡng (Thresholding)</title>
+  <title>Học phần Xử lý ảnh — Phân Ngưỡng (Thresholding)</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
     <header class="header">
-      <div>
-        <h1>Xử Lý Ảnh — Phân Ngưỡng (Thresholding)</h1>
-        <p class="subtitle">
-          Chuyển đổi thuật toán từ <code>THRESHOLDING.py</code> sang ứng dụng web chạy trực tiếp trên trình duyệt (hỗ trợ GitHub Pages).
-        </p>
+      <div class="header-brand">
+        <img class="school-logo" src="logokonen.png" alt="Logo Trường Đại học Đồng Tháp" />
+        <div class="header-info">
+          <h1>Học phần Xử lý ảnh</h1>
+          <div class="header-meta">
+            <span class="meta-code">ĐHCNTT24A-CS - IN4152N01</span>
+            <span class="meta-sep" aria-hidden="true">•</span>
+            <span class="meta-lecturer">GVHD: <strong>Th.S Trần Ngọc Thuận</strong></span>
+          </div>
+        </div>
       </div>
       <div class="header-actions">
-        <button id="btnSample" class="btn btn-secondary" type="button">Tạo ảnh mẫu để thử</button>
+        <button id="btnSample" class="btn btn-secondary" type="button">Ảnh mẫu</button>
+        <button id="btnUploadTop" class="btn btn-primary" type="button">Chọn ảnh mới</button>
       </div>
     </header>
 
@@ -24,95 +30,251 @@
       <!-- Bảng điều khiển bên trái -->
       <aside class="panel controls-panel">
         <section class="control-group">
-          <h2>1. Ảnh đầu vào (Input)</h2>
+          <div class="section-heading">
+            <h2>1. Ảnh đầu vào</h2>
+          </div>
+
           <label id="dropZone" class="drop-zone" for="fileInput">
             <input id="fileInput" type="file" accept="image/*" hidden />
             <div class="drop-zone-content">
-              <span class="upload-icon">📷</span>
+              <span class="upload-icon" aria-hidden="true">🖼️</span>
               <p><strong>Bấm để chọn ảnh</strong> hoặc kéo thả vào đây</p>
               <small>Hỗ trợ PNG, JPG, JPEG, WEBP, BMP</small>
             </div>
           </label>
+
           <div id="imageInfo" class="info-box hidden">
-            <div><strong>Tên file:</strong> <span id="fileName">-</span></div>
-            <div><strong>Kích thước:</strong> <span id="imgDimensions">-</span></div>
+            <div class="info-row">
+              <span class="info-label">Tên file</span>
+              <strong id="fileName">-</strong>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Kích thước</span>
+              <strong id="imgDimensions">-</strong>
+            </div>
           </div>
         </section>
 
         <section class="control-group">
-          <h2>2. Thuật toán &amp; Tham số</h2>
-
-          <label class="field-label" for="algoSelect">Chọn chức năng xử lý</label>
-          <select id="algoSelect" class="select-input">
-            <option value="all">Xem tất cả 6 thuật toán</option>
-            <option value="binary">1. Binary (Nhị phân)</option>
-            <option value="binary_inv">2. Binary Inverted (Nhị phân đảo)</option>
-            <option value="trunc">3. Truncate (Cắt ngọn)</option>
-            <option value="tozero">4. To Zero (Về 0)</option>
-            <option value="tozero_inv">5. To Zero Inverted (Về 0 đảo)</option>
-            <option value="otsu">6. Otsu (Phân ngưỡng tự động)</option>
-          </select>
-
-          <div class="slider-field" id="threshField">
-            <div class="slider-header">
-              <label for="threshRange">Ngưỡng (thresh)</label>
-              <span class="badge" id="threshVal">127</span>
-            </div>
-            <input id="threshRange" type="range" min="0" max="255" value="127" />
+          <div class="section-heading">
+            <h2>2. Tham số phân ngưỡng</h2>
           </div>
 
-          <div class="slider-field" id="maxvalField">
-            <div class="slider-header">
-              <label for="maxvalRange">Giá trị tối đa (maxval)</label>
-              <span class="badge" id="maxvalVal">255</span>
+          <!-- Nhóm tham số Global / Otsu -->
+          <div id="globalParams" class="param-subsection">
+            <div class="slider-field" id="threshField">
+              <div class="slider-header">
+                <label for="threshRange">Ngưỡng (<code>thresh</code>)</label>
+                <span class="badge" id="threshVal">127</span>
+              </div>
+              <input id="threshRange" type="range" min="0" max="255" value="127" />
             </div>
-            <input id="maxvalRange" type="range" min="0" max="255" value="255" />
+
+            <div class="slider-field" id="maxvalField">
+              <div class="slider-header">
+                <label for="maxvalRange">Giá trị tối đa (<code>maxval</code>)</label>
+                <span class="badge" id="maxvalVal">255</span>
+              </div>
+              <input id="maxvalRange" type="range" min="0" max="255" value="255" />
+            </div>
+
+            <div id="otsuResultBox" class="otsu-box hidden">
+              <span>Ngưỡng Otsu tự động:</span>
+              <strong id="otsuThreshVal">-</strong>
+            </div>
           </div>
 
-          <div id="otsuResultBox" class="otsu-box hidden">
-            Ngưỡng Otsu tự động: <strong id="otsuThreshVal">-</strong>
+          <!-- Nhóm tham số Adaptive Thresholding -->
+          <div id="adaptiveParams" class="param-subsection hidden">
+            <div class="slider-field">
+              <div class="slider-header">
+                <label for="blockSizeRange">Cửa sổ lân cận (<code>block_size</code>)</label>
+                <span class="badge" id="blockSizeVal">15</span>
+              </div>
+              <input id="blockSizeRange" type="range" min="3" max="51" step="2" value="15" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-header">
+                <label for="adaptiveCRange">Hằng số bù trừ (<code>C</code>)</label>
+                <span class="badge" id="adaptiveCVal">5</span>
+              </div>
+              <input id="adaptiveCRange" type="range" min="-20" max="40" step="1" value="5" />
+            </div>
+          </div>
+
+          <!-- Nhóm tham số HSV & inRange -->
+          <div id="hsvParams" class="param-subsection hidden">
+            <div class="hsv-presets">
+              <button type="button" class="hsv-preset-btn active" data-preset="green">Xanh lá</button>
+              <button type="button" class="hsv-preset-btn" data-preset="blue">Xanh dương</button>
+              <button type="button" class="hsv-preset-btn" data-preset="yellow">Vàng</button>
+              <button type="button" class="hsv-preset-btn" data-preset="red">Đỏ</button>
+            </div>
+
+            <div class="hue-bar-wrap">
+              <div class="hue-bar-labels">
+                <span>H: 0</span>
+                <span>60</span>
+                <span>120</span>
+                <span>179</span>
+              </div>
+              <div class="hue-spectrum-bar">
+                <div id="hueWindow" class="hue-window"></div>
+              </div>
+            </div>
+
+            <div class="hsv-range-grid">
+              <div class="hsv-field">
+                <div class="slider-header">
+                  <label for="hMinRange">H min</label>
+                  <span class="badge" id="hMinVal">35</span>
+                </div>
+                <input id="hMinRange" type="range" min="0" max="179" value="35" />
+              </div>
+              <div class="hsv-field">
+                <div class="slider-header">
+                  <label for="hMaxRange">H max</label>
+                  <span class="badge" id="hMaxVal">85</span>
+                </div>
+                <input id="hMaxRange" type="range" min="0" max="179" value="85" />
+              </div>
+
+              <div class="hsv-field">
+                <div class="slider-header">
+                  <label for="sMinRange">S min</label>
+                  <span class="badge" id="sMinVal">50</span>
+                </div>
+                <input id="sMinRange" type="range" min="0" max="255" value="50" />
+              </div>
+              <div class="hsv-field">
+                <div class="slider-header">
+                  <label for="sMaxRange">S max</label>
+                  <span class="badge" id="sMaxVal">255</span>
+                </div>
+                <input id="sMaxRange" type="range" min="0" max="255" value="255" />
+              </div>
+
+              <div class="hsv-field">
+                <div class="slider-header">
+                  <label for="vMinRange">V min</label>
+                  <span class="badge" id="vMinVal">50</span>
+                </div>
+                <input id="vMinRange" type="range" min="0" max="255" value="50" />
+              </div>
+              <div class="hsv-field">
+                <div class="slider-header">
+                  <label for="vMaxRange">V max</label>
+                  <span class="badge" id="vMaxVal">255</span>
+                </div>
+                <input id="vMaxRange" type="range" min="0" max="255" value="255" />
+              </div>
+            </div>
           </div>
 
           <div id="algoDesc" class="algo-desc">
-            Hiển thị đồng thời toàn bộ 6 kết quả phân ngưỡng để so sánh trực quan.
+            Phân ngưỡng nhị phân (Binary): pixel &gt; ngưỡng gán maxval, ngược lại 0.
+          </div>
+        </section>
+
+        <section id="histogramGroup" class="control-group">
+          <div class="section-heading">
+            <h2>3. Biểu đồ Histogram</h2>
+          </div>
+          <div class="histogram-box">
+            <canvas id="canvasHistogram" width="280" height="110"></canvas>
+            <div class="histogram-legend">
+              <span id="histLegendThresh" class="legend-item">
+                <i class="legend-line legend-red"></i> T = <strong id="histThreshNum">127</strong>
+              </span>
+              <span id="histLegendOtsu" class="legend-item">
+                <i class="legend-line legend-green"></i> T_Otsu = <strong id="histOtsuNum">-</strong>
+              </span>
+            </div>
           </div>
         </section>
       </aside>
 
-      <!-- Khu vực hiển thị ảnh đầu vào / đầu ra -->
+      <!-- Workspace bên phải -->
       <section class="panel workspace-panel">
-        <div id="emptyState" class="empty-state">
-          <div class="empty-icon">🖼️</div>
+        <div class="algo-bar">
+          <div class="algo-bar-label">Chọn thuật toán xử lý</div>
+          <nav id="algoTabs" class="algo-tabs" aria-label="Chọn thuật toán phân ngưỡng">
+            <button class="algo-tab active" type="button" data-algo="binary">1. Binary</button>
+            <button class="algo-tab" type="button" data-algo="binary_inv">2. Binary Inv</button>
+            <button class="algo-tab" type="button" data-algo="trunc">3. Truncate</button>
+            <button class="algo-tab" type="button" data-algo="tozero">4. To Zero</button>
+            <button class="algo-tab" type="button" data-algo="tozero_inv">5. To Zero Inv</button>
+            <button class="algo-tab" type="button" data-algo="otsu">6. Otsu</button>
+            <button class="algo-tab" type="button" data-algo="adaptive_mean">7. Adaptive Mean</button>
+            <button class="algo-tab" type="button" data-algo="adaptive_gaussian">8. Adaptive Gaussian</button>
+            <button class="algo-tab" type="button" data-algo="hsv_inrange">9. HSV &amp; inRange</button>
+            <button class="algo-tab algo-tab-all" type="button" data-algo="all">Xem tất cả (9)</button>
+          </nav>
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">📷</div>
           <h3>Chưa có ảnh đầu vào</h3>
-          <p>Hãy tải lên một bức ảnh ở cột bên trái hoặc bấm <strong>"Tạo ảnh mẫu để thử"</strong>.</p>
+          <p>Hãy tải lên một bức ảnh ở cột bên trái hoặc bấm <strong>"Ảnh mẫu"</strong>.</p>
         </div>
 
-        <!-- Chế độ xem 1 thuật toán (Input vs Output) -->
-        <div id="singleView" class="single-view hidden">
-          <div class="image-card">
-            <div class="card-header">
-              <h3>Input (Ảnh xám Grayscale)</h3>
-              <button class="btn btn-sm btn-outline" id="btnDownloadGray" type="button">Tải ảnh xám</button>
+        <!-- Chế độ xem chi tiết 1 thuật toán -->
+        <div id="singleView" class="single-view">
+          <div class="logic-section">
+            <div class="logic-header">
+              <div class="logic-title-group">
+                <h3>Logic xử lý thuật toán</h3>
+                <span class="formula-pill" id="singleFormula"></span>
+              </div>
+              <span class="param-pill" id="singleParamBadge">thresh = 127 · maxval = 255</span>
             </div>
-            <div class="canvas-wrap">
-              <canvas id="canvasGray"></canvas>
-            </div>
+            <div id="singleCodeContainer"></div>
           </div>
 
-          <div class="image-card">
-            <div class="card-header">
-              <h3 id="singleOutputTitle">Output (Đã xử lý)</h3>
-              <button class="btn btn-sm btn-primary" id="btnDownloadSingle" type="button">Tải ảnh Output</button>
+          <div class="compare-grid">
+            <div class="image-card">
+              <div class="card-header">
+                <h3 id="singleInputTitle">Input (Ảnh xám Grayscale)</h3>
+                <button class="btn btn-sm btn-outline" id="btnDownloadGray" type="button">Tải Input</button>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="canvasGray"></canvas>
+              </div>
             </div>
-            <div class="canvas-wrap">
-              <canvas id="canvasSingleOutput"></canvas>
+
+            <div class="image-card">
+              <div class="card-header">
+                <h3 id="singleOutputTitle">Output — 1. Binary</h3>
+                <div class="card-actions">
+                  <button class="btn btn-sm btn-outline hidden" id="btnToggleHsvMode" type="button">Xem ảnh màu đã lọc</button>
+                  <button class="btn btn-sm btn-primary" id="btnDownloadSingle" type="button">Tải Output</button>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="canvasSingleOutput"></canvas>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Chế độ xem tất cả 6 thuật toán -->
+        <!-- Chế độ xem đồng thời cả 9 thuật toán -->
         <div id="allView" class="all-view hidden">
-          <div class="grid-gallery" id="allGrid"></div>
+          <div id="allGrayCard" class="all-gray-card">
+            <div class="all-gray-meta">
+              <div>
+                <span class="eyebrow">Ảnh đầu vào sau chuyển đổi</span>
+                <h3>Input: Ảnh xám Grayscale &amp; Ảnh màu RGB</h3>
+                <p>Quy đổi độ sáng chuẩn: <code>Y = 0.299R + 0.587G + 0.114B</code> (mục 9 dùng ảnh màu gốc chuyển HSV).</p>
+              </div>
+              <button class="btn btn-sm btn-outline" id="btnDownloadAllGray" type="button">Tải ảnh xám</button>
+            </div>
+            <div class="all-gray-preview">
+              <canvas id="canvasAllGray"></canvas>
+            </div>
+          </div>
+
+          <div class="all-algo-grid" id="allGrid"></div>
         </div>
       </section>
     </main>
