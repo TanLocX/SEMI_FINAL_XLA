@@ -366,6 +366,26 @@ dropZone.addEventListener("drop", (e) => {
 
 btnSample.addEventListener("click", createSampleImage);
 
+document.querySelectorAll(".btn-sample-chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const sampleUrl = btn.getAttribute("data-sample");
+    const suggestedThresh = btn.getAttribute("data-thresh");
+    if (suggestedThresh) {
+      threshRange.value = suggestedThresh;
+      threshVal.textContent = suggestedThresh;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const name = sampleUrl.split("/").pop();
+      loadImageFromSource(img, name);
+    };
+    img.onerror = () => {
+      alert("Không tải được ảnh mẫu. Nếu đang mở trực tiếp file://, hãy chạy qua máy chủ web hoặc GitHub Pages.");
+    };
+    img.src = sampleUrl;
+  });
+});
+
 algoSelect.addEventListener("change", () => {
   updateControlStates();
   processAndRender();
